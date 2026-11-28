@@ -7,3 +7,4 @@ spring:
     password: admin
 app:
   base-url: http://localhost:8080
+  code-strategy: hash

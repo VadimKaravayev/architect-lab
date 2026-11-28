@@ -1,4 +1,4 @@
-package dev.lab.api.link;
+package dev.lab.api.link.controllers.dto;
 
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;

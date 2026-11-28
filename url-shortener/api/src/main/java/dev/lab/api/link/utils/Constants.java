@@ -1,4 +1,4 @@
-package dev.lab.api.link;
+package dev.lab.api.link.utils;
 
 public final class Constants {
     private Constants() {
@@ -9,5 +9,7 @@ public final class Constants {
     public static final String CREATED_AT_COLUMN = "created_at";
     public static final String EXPIRES_AT_COLUMN = "expires_at";
     public static final String DELETED_AT_COLUMN = "deleted_at";
+
+    public static final int CODE_REQUIRED_LENGTH = 7;
 
 }

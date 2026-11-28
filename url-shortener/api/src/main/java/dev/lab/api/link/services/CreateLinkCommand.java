@@ -1,4 +1,4 @@
-package dev.lab.api.link;
+package dev.lab.api.link.services;
 
 import java.time.Instant;
 

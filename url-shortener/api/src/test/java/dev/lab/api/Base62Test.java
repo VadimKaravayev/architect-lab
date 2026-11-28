@@ -1,6 +1,6 @@
 package dev.lab.api;
 
-import dev.lab.api.link.Base62;
+import dev.lab.api.link.code.Base62;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

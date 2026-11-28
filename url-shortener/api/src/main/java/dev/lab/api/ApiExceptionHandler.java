@@ -1,8 +1,8 @@
 package dev.lab.api;
 
-import dev.lab.api.link.InvalidUrlException;
-import dev.lab.api.link.LinkGoneException;
-import dev.lab.api.link.LinkNotFoundException;
+import dev.lab.api.link.exceptions.InvalidUrlException;
+import dev.lab.api.link.exceptions.LinkGoneException;
+import dev.lab.api.link.exceptions.LinkNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

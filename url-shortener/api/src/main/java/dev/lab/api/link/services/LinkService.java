@@ -1,5 +1,12 @@
-package dev.lab.api.link;
+package dev.lab.api.link.services;
 
+import dev.lab.api.link.DeleteResult;
+import dev.lab.api.link.Link;
+import dev.lab.api.link.code.CodeGenerator;
+import dev.lab.api.link.exceptions.InvalidUrlException;
+import dev.lab.api.link.exceptions.LinkGoneException;
+import dev.lab.api.link.exceptions.LinkNotFoundException;
+import dev.lab.api.link.repositories.LinkRepository;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -11,17 +18,18 @@ import java.util.Optional;
 public class LinkService {
 
     private final LinkRepository linkRepository;
+    private final CodeGenerator codeGenerator;
 
-    public LinkService(LinkRepository linkRepository) {
+    public LinkService(LinkRepository linkRepository, CodeGenerator codeGenerator) {
         this.linkRepository = linkRepository;
+        this.codeGenerator = codeGenerator;
     }
 
     public Link create(CreateLinkCommand command) {
         String url = command.url();
         validateUrl(url);
         Instant expiresAt = command.expiresAt();
-        long id = linkRepository.nextId();
-        String code = Base62.encode(id);
+        String code = codeGenerator.generateCode(url);
 
         return linkRepository.insert(code, url, expiresAt);
     }

@@ -1,5 +1,8 @@
-package dev.lab.api.link;
+package dev.lab.api.link.repositories;
 
+import dev.lab.api.link.utils.Constants;
+import dev.lab.api.link.DeleteResult;
+import dev.lab.api.link.Link;
 import org.jspecify.annotations.NonNull;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -9,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -24,6 +26,14 @@ public class LinkRepository {
     public long nextId() {
         Long id = jdbcClient
                 .sql("select nextval('link_code_seq')")
+                .query(Long.class)
+                .single();
+        return id;
+    }
+
+    public long nextBlockStart() {
+        Long id = jdbcClient
+                .sql("select nextval('link_code_block_seq')")
                 .query(Long.class)
                 .single();
         return id;
