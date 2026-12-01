@@ -111,3 +111,41 @@ with `(n × P + K) mod 62⁷`, and base62-encodes it padded to 7 chars.
 - The shuffle is obfuscation, not encryption; enumeration is stopped by rate limiting (Module 6).
 - The block size (10,000) must match the sequence increment, or blocks overlap.
 - Same URL submitted twice → two codes, two rows.
+
+## Module 3 — Read path and caching (prediction)
+
+### Pattern: cache-aside
+24 creates/s, and most new links are rarely clicked. Write-through would fill the cache with cold links; cache-aside caches only what is actually read.
+
+Redirect: `GET link:{code}` → hit: 302. Miss: read Postgres → `SET link:{code}` → 302.
+
+### Key and value
+- Key: `link:{code}`
+- Value: long URL (string). No status field: deleted links are evicted, not cached.
+
+### TTL
+24 h (`min(24h, time to expiry)` for expiring links). Deletes invalidate explicitly, so TTL is a safety net and evicts cold links; it is not the correctness mechanism.
+
+### Delete order
+1. Mark row deleted in Postgres.
+2. `DEL link:{code}`.
+
+Reverse order lets a concurrent miss reload the still-live row and cache it for 24 h. Delete the key, don't overwrite it; the next read reloads true state.
+
+### Hit-rate prediction (Zipf, s ≈ 1)
+`hit ≈ (ln k + 0.58) / (ln N + 0.58)`, k = cached links, N = 60M active links (last month).
+
+| Cache holds | k | Hit rate | Memory (×200 B) | DB reads at peak (24k/s × miss) |
+|---|---|---|---|---|
+| 1% | 600k | ~75% | 120 MB | ~6,000/s |
+| 10% | 6M | ~88% | 1.2 GB | ~2,900/s |
+| 20% | 12M | ~91% | 2.4 GB | ~2,200/s |
+
+- 1% already gives 75%: traffic is skewed.
+- 10% → 20% doubles memory for +3 points: diminishing returns.
+- 20% keeps the DB well under the predicted 5–10k reads/s limit; the Module 0 estimate (2.4 GB) holds.
+
+### Latency prediction
+- Hit: ~1 ms (one Redis GET).
+- Miss: ~4–8 ms (Redis GET + Postgres read + Redis SET).
+- p99 ≈ miss latency (~5–8 ms) while miss rate > 1%. The cache lowers p99 only once hit rate exceeds 99%.

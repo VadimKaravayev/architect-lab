@@ -25,9 +25,9 @@ Content-Type: application/json
 ###
 
 ### Get Link
-GET http://localhost:8080/1000000
+GET http://localhost:8080/ggggggg
 ###
 
 ### Delete Link
-DELETE http://localhost:8080/api/v1/links/1000001
+DELETE http://localhost:8080/api/v1/links/Osjy5iq
 ###
